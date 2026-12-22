@@ -1,12 +1,15 @@
 import { ATTRIBUTION_KEYS, FUNNEL_MEASUREMENT_ID, analyticsContext, sanitizeAttribution, safePageLocation, safeReferrer, type AnalyticsContext, type Attribution, type CheckoutAnalytics } from "./analytics-schema";
+import { hubHandoff } from "./hub-handoff";
 import { getSpotPlan } from "./spot-plans";
 
 const FIRST_TOUCH_KEY = "todokede-plan-first-touch-v1";
 const SESSION_KEY = "todokede-plan-funnel-session-v1";
+const HUB_SENT_KEY = "todokede-plan-hub-sent-v1";
 const SESSION_TIMEOUT = 30 * 60 * 1000;
 type FunnelSession = { id: string; gaSessionId?: string; touchedAt: number; events: string[] };
 let memorySession: FunnelSession | undefined;
 let memoryAttribution: Attribution | undefined;
+let hubArrivalSent = false;
 let pendingFunnelEvents: Promise<void> = Promise.resolve();
 
 function gtag(...args: unknown[]) {
@@ -124,4 +127,17 @@ export function trackPageView() {
   gtag("set", { page_location: safePageLocation(window.location.href), page_referrer: safeReferrer(document.referrer) || "" });
   // Broadcasting to both legacy and current tag IDs duplicates this hit in GA4.
   gtag("event", "page_view", eventParams(analyticsContext(undefined, undefined)));
+}
+
+/** 総合窓口から着いたとき、タブで1回だけ立場・状況・地域の記号と最初の流入元を送る。 */
+export function trackHubArrival() {
+  const { hub_a, hub_s, hub_r, hub_src, hub_med, hub_cmp } = hubHandoff();
+  const params = Object.fromEntries(Object.entries({ hub_a, hub_s, hub_r, hub_src, hub_med, hub_cmp }).filter(([, value]) => value));
+  if (hubArrivalSent || Object.keys(params).length === 0) return;
+  hubArrivalSent = true;
+  try {
+    if (sessionStorage.getItem(HUB_SENT_KEY)) return;
+    sessionStorage.setItem(HUB_SENT_KEY, "1");
+  } catch { /* no storage */ }
+  gtag("event", "hub_arrival", { ...eventParams(analyticsContext(undefined, undefined)), ...params });
 }

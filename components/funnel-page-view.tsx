@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { trackPageView } from "../lib/analytics-client";
+import { trackHubArrival, trackPageView } from "../lib/analytics-client";
 
 export function FunnelPageView() {
   const path = usePathname();
@@ -11,6 +11,7 @@ export function FunnelPageView() {
     if (previousPath.current === path) return;
     previousPath.current = path;
     trackPageView();
+    trackHubArrival();
   }, [path]);
   return null;
 }
