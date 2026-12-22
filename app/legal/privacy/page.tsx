@@ -47,6 +47,7 @@ export default function PrivacyPage() {
         <li>ブラウザ種別、OS種別</li>
         <li>本サービスの利用履歴、アクセスログ</li>
         <li>Cookieおよびこれに類する技術によって取得される情報</li>
+        <li>総合窓口（todokede.jp）から移動された場合に受け取る、総合窓口でお選びいただいた立場、状況、地域（都道府県まで）を表す記号と、最初に総合窓口へ来られたときの広告などのキャンペーンの識別子（お使いのブラウザに一時的に置き、ブラウザのタブを閉じると消えます）</li>
       </ul>
 
       <h2 style={h2style}>3. 個人情報の利用目的</h2>
@@ -58,6 +59,7 @@ export default function PrivacyPage() {
         <li>利用料金の請求、決済のため</li>
         <li>本サービスに関する新機能、新サービス、法改正情報等のご案内のため</li>
         <li>本サービスの利用状況の統計分析、品質向上のため</li>
+        <li>総合窓口でお選びいただいた地域を、所在地の入力欄にあらかじめ表示するため</li>
         <li>利用規約に違反する行為への対応のため</li>
         <li>その他、本サービスに付随する業務のため</li>
       </ol>
@@ -132,7 +134,7 @@ export default function PrivacyPage() {
       <h3 style={h3style}>10.1 Google Analytics 4</h3>
       <ul style={ulstyle}>
         <li>送信先：Google LLC（米国）</li>
-        <li>送信される情報：ページURL、リファラー、デバイス・ブラウザ情報、IPアドレス、Cookie識別子（クライアントID）</li>
+        <li>送信される情報：ページURL、リファラー、デバイス・ブラウザ情報、IPアドレス、Cookie識別子（クライアントID）、総合窓口（todokede.jp）から移動された場合は、立場、状況、地域を表す記号と、キャンペーンの識別子</li>
         <li>利用目的：ウェブサイトの利用状況の分析、サービスの改善</li>
         <li>
           詳細・オプトアウト：
@@ -175,7 +177,7 @@ export default function PrivacyPage() {
       <p style={pstyle}>本ポリシーに関するお問い合わせ、個人情報の取扱いに関するご請求等は、以下の窓口までご連絡ください。</p>
       <p style={pstyle}>MeHer株式会社<br />メールアドレス：plan@todokede.jp</p>
 
-      <p style={{ fontSize: 13, color: "#666666", marginTop: 48 }}>制定日：2026年4月14日 / 最終更新日：2026年7月21日</p>
+      <p style={{ fontSize: 13, color: "#666666", marginTop: 48 }}>制定日：2026年4月14日 / 最終更新日：2026年12月22日</p>
     </div>
   );
 }
