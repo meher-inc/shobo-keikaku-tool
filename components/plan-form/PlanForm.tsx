@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { checkoutAnalytics, trackBeginCheckout, trackFormComplete, trackFormStart, trackFormStep } from "../../lib/analytics-client";
 import { analyticsContext } from "../../lib/analytics-schema";
+import { hubHandoff, hubLocation } from "../../lib/hub-handoff";
 import { SAMPLE_PAGES_COUNT } from "../../lib/sample_pages_count";
 import { SPOT_PLANS, isSpotPlanId } from "../../lib/spot-plans";
 
@@ -184,6 +185,7 @@ const [selectedPlan, setSelectedPlan] = useState("standard");
   const [editLoading, setEditLoading] = useState(false);
   const draftLoaded = useRef(false);
   const editMode = useRef(false);
+  const hubPrefilled = useRef<typeof INITIAL_FORM | null>(null);
   const stepScrollReady = useRef(false);
   const isEditMode = Boolean(editSession || editInternalOrderId);
 
@@ -290,6 +292,13 @@ const [selectedPlan, setSelectedPlan] = useState("standard");
             setDraftRestored(true);
           }
         }
+      } else {
+        // 総合窓口（todokede.jp）で選んだ地域を初期値にする。下書きがあるときは下書きを優先する。
+        const location = hubLocation(hubHandoff());
+        if (location) {
+          hubPrefilled.current = { ...INITIAL_FORM, ...location };
+          setForm(hubPrefilled.current);
+        }
       }
     } catch {
       // 破損データ等は無視して通常入力にフォールバック。
@@ -301,6 +310,8 @@ const [selectedPlan, setSelectedPlan] = useState("standard");
   // 編集モードでは下書きに保存しない（注文データを汚さない）。
   useEffect(() => {
     if (!draftLoaded.current || editMode.current) return;
+    // まだ何も入力していない初期値は、下書きとして残さない。
+    if (form === INITIAL_FORM || form === hubPrefilled.current) return;
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
     } catch {
